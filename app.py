@@ -110,11 +110,11 @@ if isinstance(date_range, tuple) and len(date_range) == 2:
 else:
     start_d, end_d = min_d, max_d
 
-# Всегда только заказы 1M-... (переключатель убран из интерфейса).
+# Только заказы 1M-... и 408M-... (переключатель убран из интерфейса).
 mask = (
     (ship_df["Дата"].dt.date >= start_d)
     & (ship_df["Дата"].dt.date <= end_d)
-    & (ship_df["Заказ"].str.startswith("1M-"))
+    & (ship_df["Заказ"].str.startswith(("1M-", "408M-")))
 )
 f = ship_df[mask].copy()
 
