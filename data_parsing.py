@@ -354,18 +354,6 @@ def add_route_economics(ship_df: pd.DataFrame, region_tariff_map: dict = None) -
     region_map = region_tariff_map if region_tariff_map is not None else DEFAULT_REGION_TARIFF_MAP
 
     df = ship_df.copy()
-
-    # Сумму со строк не-1M переносим на первый 1M-заказ того же рейса.
-    money = ["Точка_1", "Точка_2_и_далее", "Грузчик_экспедитор", "Итого_сумма"]
-    is_1m = df["Заказ"].str.startswith("1M-")
-    drop = []
-    for _, g in df.groupby(["Дата", "Рейс"], dropna=False, sort=False):
-        own = g.index[is_1m[g.index]]
-        other = g.index.difference(own)
-        if len(own) and len(other):
-            df.loc[own[0], money] += df.loc[other, money].sum()
-            drop.extend(other)
-    df = df.drop(index=drop)
     df["Регион_тариф"] = df["Регион"].map(lambda r: region_map.get(r, r) if r is not None else r)
 
     # Маршрут_ID_первый_заказ: наивный вариант — просто номер первого заказа
